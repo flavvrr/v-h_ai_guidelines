@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V+H — Working with AI Without Losing the Plot</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0c0c0d;--white:#FCFCFC;--red:#c10808;--deep:#680000;
+  --off-white:#f5f0ee;--muted:#6b6261;--border:#e0d9d7;
+  --serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;
+}
+body{font-family:var(--sans);background:var(--off-white);color:var(--black);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+.doc-header{background:var(--black);color:var(--white);padding:2.5rem 2.5rem 2.5rem;position:relative;overflow:hidden;}
+.doc-header::before{content:'';position:absolute;top:-80px;right:-60px;width:340px;height:340px;border-radius:50%;background:var(--red);opacity:.13;}
+.doc-header::after{content:'';position:absolute;bottom:-60px;left:25%;width:220px;height:220px;border-radius:50%;background:var(--deep);opacity:.25;}
+.vh-logo{height:56px;width:auto;display:block;margin-bottom:1.75rem;position:relative;z-index:1;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:1rem;display:flex;align-items:center;gap:10px;position:relative;z-index:1;}
+.eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--red);}
+.doc-title{font-family:var(--serif);font-size:clamp(2.2rem,5vw,3.4rem);font-weight:400;line-height:1.08;margin-bottom:.85rem;position:relative;z-index:1;color:var(--white);}
+.doc-title em{color:var(--red);font-style:italic;}
+.doc-sub{font-size:14px;color:rgba(252,252,252,.5);max-width:500px;line-height:1.65;position:relative;z-index:1;}
+.header-meta{display:flex;gap:2.5rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(252,252,252,.1);position:relative;z-index:1;flex-wrap:wrap;}
+.meta-item{font-size:11px;color:rgba(252,252,252,.35);}
+.meta-item strong{display:block;font-size:12px;color:rgba(252,252,252,.65);font-weight:500;margin-bottom:2px;}
+.tab-nav{background:var(--black);border-bottom:1px solid rgba(252,252,252,.08);display:flex;position:sticky;top:0;z-index:100;overflow-x:auto;}
+.tab-btn{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:1rem 1.25rem;border:none;background:none;cursor:pointer;color:rgba(252,252,252,.35);border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;}
+.tab-btn:hover{color:rgba(252,252,252,.7);}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red);}
+.main{max-width:880px;margin:0 auto;padding:0 1.5rem 4rem;}
+.section{display:none;padding-top:3rem;}
+.section.active{display:block;}
+.section-intro{padding:1.75rem 2rem;background:var(--white);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:0 8px 8px 0;margin-bottom:2.5rem;}
+.section-intro p{font-size:14.5px;color:var(--muted);line-height:1.7;margin:0;}
+.h2{font-family:var(--serif);font-size:1.45rem;font-weight:400;margin:2.5rem 0 1rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);color:var(--black);}
+.h3{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:2rem 0 .7rem;}
+.card-grid{display:grid;gap:.9rem;grid-template-columns:1fr 1fr;}
+.card-grid.three{grid-template-columns:1fr 1fr 1fr;}
+@media(max-width:620px){.card-grid,.card-grid.three{grid-template-columns:1fr;}}
+@media(max-width:750px){.card-grid.three{grid-template-columns:1fr 1fr;}}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.4rem 1.5rem;}
+.card-top-red{border-top:3px solid var(--red);}
+.card-top-deep{border-top:3px solid var(--deep);}
+.card-top-black{border-top:3px solid var(--black);}
+.card-top-muted{border-top:3px solid var(--border);}
+.card-icon{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:.9rem;}
+.icon-red{background:#fde8e8;color:var(--red);}
+.icon-deep{background:#f2e0e0;color:var(--deep);}
+.icon-black{background:#ebebeb;color:var(--black);}
+.icon-muted{background:#f0eeec;color:var(--muted);}
+.card-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem;}
+.card h3{font-family:var(--serif);font-size:1.05rem;font-weight:400;margin-bottom:.5rem;line-height:1.2;color:var(--black);}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.65;margin:0;}
+.platform-row{background:var(--white);border:1px solid var(--border);border-radius:10px;margin-bottom:.7rem;overflow:hidden;}
+.platform-header{display:grid;grid-template-columns:180px 1fr 1fr;background:var(--black);color:var(--white);padding:.55rem 1.25rem;}
+.platform-header span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:rgba(252,252,252,.4);}
+.platform-header span:first-child{color:rgba(252,252,252,.7);}
+.platform-body{display:grid;grid-template-columns:180px 1fr 1fr;padding:1.2rem 1.25rem;}
+.platform-name{display:flex;flex-direction:column;gap:4px;}
+.platform-name strong{font-size:14px;font-weight:600;color:var(--black);}
+.platform-col{padding-left:1.25rem;border-left:1px solid var(--border);}
+.platform-col p{font-size:13px;color:var(--muted);line-height:1.6;margin:0;}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.badge-green{background:#e6f4ee;color:#165c36;}
+.badge-yellow{background:#fff8e0;color:#7a5500;}
+.badge-blue{background:#e6eef8;color:#1a3a72;}
+.badge-purple{background:#f0ecfa;color:#421f8a;}
+.badge-gray{background:#ebebeb;color:#444;}
+.rule-block{display:flex;gap:1rem;padding:.95rem 1.25rem;border-radius:8px;margin-bottom:.55rem;align-items:flex-start;}
+.rule-ok{background:#e6f4ee;border-left:3px solid #1a6641;}
+.rule-warn{background:#fff8e0;border-left:3px solid #c8a600;}
+.rule-no{background:#fde8e8;border-left:3px solid var(--red);}
+.rule-icon{font-size:15px;line-height:1;flex-shrink:0;margin-top:1px;}
+.rule-text{font-size:13.5px;line-height:1.55;color:var(--black);}
+.rule-text strong{font-weight:600;display:block;margin-bottom:2px;font-size:13px;}
+.principle{display:flex;gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--border);}
+.principle:last-child{border-bottom:none;}
+.principle-num{font-family:var(--serif);font-size:1.9rem;color:var(--red);line-height:1;flex-shrink:0;width:36px;margin-top:-3px;}
+.principle-body h4{font-size:14px;font-weight:600;margin-bottom:.25rem;color:var(--black);}
+.principle-body p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:0;}
+.experiment-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.4rem 1.5rem;margin-bottom:.8rem;}
+.exp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;flex-wrap:wrap;gap:.5rem;}
+.exp-name{font-family:var(--serif);font-size:1.05rem;font-weight:400;color:var(--black);}
+.exp-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.exp-body{font-size:13.5px;color:var(--muted);line-height:1.65;}
+.exp-body strong{color:var(--black);font-weight:500;}
+.resource{display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;background:var(--white);border:1px solid var(--border);border-radius:8px;margin-bottom:.5rem;text-decoration:none;color:var(--black);transition:border-color .2s,background .2s;}
+.resource:hover{border-color:var(--red);background:#fef8f8;}
+.resource-icon{font-size:17px;flex-shrink:0;}
+.resource-body{flex:1;}
+.resource-body strong{font-size:14px;font-weight:500;display:block;color:var(--black);}
+.resource-body span{font-size:12px;color:var(--muted);}
+.resource-arrow{font-size:12px;color:var(--muted);}
+.callout{background:var(--black);color:var(--white);border-radius:10px;padding:1.5rem 1.75rem;margin:2rem 0;}
+.callout strong{font-size:14.5px;font-weight:500;color:var(--white);display:block;margin-bottom:.4rem;}
+.callout p{font-size:13.5px;line-height:1.7;color:rgba(252,252,252,.6);margin:0;}
+.callout-red{background:var(--red);color:var(--white);border-radius:10px;padding:1.35rem 1.75rem;margin:2rem 0;}
+.callout-red strong{font-size:14px;font-weight:600;color:var(--white);display:block;margin-bottom:.3rem;}
+.callout-red p{font-size:13px;line-height:1.65;color:rgba(252,252,252,.75);margin:0;}
+
+/* WATCHOUT-SPECIFIC STYLES */
+.watchout-card{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1rem;}
+.watchout-header{background:var(--black);padding:1rem 1.4rem;display:flex;align-items:center;gap:.75rem;}
+.watchout-header span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(252,252,252,.5);}
+.watchout-header strong{font-size:14px;font-weight:600;color:var(--white);}
+.watchout-body{padding:1.25rem 1.4rem;}
+.watchout-body p{font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:1rem;}
+.watchout-body p:last-child{margin-bottom:0;}
+.example-block{border-radius:8px;padding:1rem 1.25rem;margin-bottom:.6rem;}
+.example-bad{background:#fde8e8;border-left:3px solid var(--red);}
+.example-good{background:#e6f4ee;border-left:3px solid #1a6641;}
+.example-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem;}
+.label-bad{color:var(--red);}
+.label-good{color:#1a6641;}
+.example-block p{font-size:13.5px;line-height:1.6;margin:0;font-style:italic;}
+.example-bad p{color:#7a1a1a;}
+.example-good p{color:#1a4a2a;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <img class="vh-logo" src="data:image/png;base64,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" alt="Verse + Hook">
+  <div class="eyebrow">Internal</div>
+  <h1 class="doc-title">Working with <em>AI</em><br>Without Losing the Plot</h1>
+  <p class="doc-sub">A practical guide to AI adoption for the V+H team. What to use, what to watch, and how to experiment without putting client trust at risk.</p>
+  <div class="header-meta">
+    <div class="meta-item"><strong>Version 1.1</strong>March 2026</div>
+    <div class="meta-item"><strong>Audience</strong>Full V+H Team</div>
+    <div class="meta-item"><strong>Status</strong>Living Document</div>
+  </div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="showTab('platforms',this)">Platforms</button>
+  <button class="tab-btn" onclick="showTab('data',this)">Data &amp; Privacy</button>
+  <button class="tab-btn" onclick="showTab('experiments',this)">Experiments</button>
+  <button class="tab-btn" onclick="showTab('watchouts',this)">AI Watchouts</button>
+  <button class="tab-btn" onclick="showTab('resources',this)">Resources</button>
+</nav>
+
+<div class="main">
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="section active">
+  <div class="section-intro"><p>V+H moves deliberately. Client trust, creative integrity, and work that holds up — those are the things worth protecting as we bring AI into the workflow. This guide is about doing that without overthinking it.</p></div>
+  <h2 class="h2">Where AI earns its keep</h2>
+  <div class="card-grid">
+    <div class="card card-top-red"><div class="card-icon icon-red">⚡</div><div class="card-label">High ROI</div><h3>First-draft velocity</h3><p>Briefs, recaps, frameworks, outlines. AI gets you to a starting point faster. The thinking still has to be yours.</p></div>
+    <div class="card card-top-red"><div class="card-icon icon-red">🔍</div><div class="card-label">High ROI</div><h3>Research synthesis</h3><p>Summarizing long documents, pulling themes from transcripts, turning raw notes into structured takeaways.</p></div>
+    <div class="card card-top-deep"><div class="card-icon icon-deep">✏️</div><div class="card-label">Strong Fit</div><h3>Editing and polish</h3><p>Tightening copy, checking logic flow, catching inconsistencies across decks. Most useful at the revision stage.</p></div>
+    <div class="card card-top-deep"><div class="card-icon icon-deep">🧩</div><div class="card-label">Strong Fit</div><h3>Internal ops</h3><p>SOP drafts, project recaps, meeting summaries, template building. Anything internal and non-client-specific.</p></div>
+    <div class="card card-top-black"><div class="card-icon icon-black">💡</div><div class="card-label">Explore Carefully</div><h3>Creative ideation</h3><p>Good for unsticking yourself or generating volume fast. Creative direction stays with the team, not the model.</p></div>
+    <div class="card card-top-black"><div class="card-icon icon-black">📊</div><div class="card-label">Explore Carefully</div><h3>Audience analysis</h3><p>Useful for pattern recognition across large data sets. Verify against primary research. AI does not know your audience.</p></div>
+  </div>
+  <h2 class="h2">The non-negotiables</h2>
+  <div class="principle"><div class="principle-num">1</div><div class="principle-body"><h4>No client data goes into free-tier tools</h4><p>Names, briefs, strategy docs, transcripts, anything identifiable. Free tiers almost universally use your inputs to train their models. Use Claude Pro or Gemini Workspace for anything touching a client.</p></div></div>
+  <div class="principle"><div class="principle-num">2</div><div class="principle-body"><h4>AI output is a starting point, full stop</h4><p>Nothing leaves the agency directly from an AI prompt. Every output gets a human pass for accuracy, voice, and whether it's actually good.</p></div></div>
+  <div class="principle"><div class="principle-num">3</div><div class="principle-body"><h4>Keep the judgment calls in-house</h4><p>AI handles execution-level tasks well. Strategy, positioning, creative direction require contextual intelligence no model has. Know the line.</p></div></div>
+  <div class="principle"><div class="principle-num">4</div><div class="principle-body"><h4>Disclose when it's relevant</h4><p>Internal use needs no disclosure. If AI played a meaningful role in a client-facing deliverable, the team lead decides whether to flag it. When uncertain, err toward transparency.</p></div></div>
+  <div class="principle"><div class="principle-num">5</div><div class="principle-body"><h4>Share what you learn</h4><p>The team gets smarter together. If you find a use case that works well or badly, document it. The Experiments tab is the living record of what we've tried.</p></div></div>
+</div>
+
+<!-- PLATFORMS -->
+<div id="tab-platforms" class="section">
+  <div class="section-intro"><p>Claude and Gemini Workspace are the primary platforms. Both are available at the paid team level, which means your inputs are not used to train models. Everything else on this list is for deliberate experimentation.</p></div>
+  <h2 class="h2">Primary stack</h2>
+  <div class="platform-row">
+    <div class="platform-header"><span>Platform</span><span>Best for</span><span>Watch out for</span></div>
+    <div class="platform-body">
+      <div class="platform-name"><strong>Claude (Anthropic)</strong><span class="badge badge-green" style="margin-top:4px">Primary · Approved</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Pro or Team tier only</span></div>
+      <div class="platform-col"><p>Long-form writing, strategy briefs, document analysis, nuanced editing. Follows detailed instructions well and holds consistent voice across a long session. Use Claude Projects to carry context across an engagement.</p></div>
+      <div class="platform-col"><p>Outputs can run long without a concision instruction. Web search is off by default — toggle it when you need current information. Very large document sets can push the context limit.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>Cowork (Anthropic)</strong><span class="badge badge-blue" style="margin-top:4px">Beta · Explore</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Desktop automation agent</span></div>
+      <div class="platform-col"><p>AI agent for desktop file and task management. Can automate multi-step workflows across local files and apps. Pairs well with ops and project management work.</p></div>
+      <div class="platform-col"><p>Still in beta. Behavior can be unpredictable on complex tasks. Confirm before it touches anything irreversible. Test on your own files before pointing it at anything client-adjacent.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>Gemini (Google)</strong><span class="badge badge-green" style="margin-top:4px">Primary · Approved</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Workspace tier — team licensed</span></div>
+      <div class="platform-col"><p>Deep integration with Google Workspace. Strongest for summarizing email threads, generating slide copy, and analyzing Sheets data. Use Gemini 1.5 Pro for large document sets.</p></div>
+      <div class="platform-col"><p>Writing quality and voice lags behind Claude on nuanced strategy prompts. Do not use consumer Gemini for client work. Workspace version only.</p></div>
+    </div>
+  </div>
+  <h2 class="h2">Experiment tier — use with intention</h2>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>Perplexity</strong><span class="badge badge-yellow" style="margin-top:4px">Experiment</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Paid tier if client-adjacent</span></div>
+      <div class="platform-col"><p>Real-time web research with cited sources. Useful for fast competitive landscape scans, news monitoring, and surface-level trend research.</p></div>
+      <div class="platform-col"><p>Verify sources — Perplexity can hallucinate citations. Free tier is not safe for client-adjacent use.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>NotebookLM (Google)</strong><span class="badge badge-yellow" style="margin-top:4px">Experiment</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Google account required</span></div>
+      <div class="platform-col"><p>Upload a corpus of documents and ask questions across all of them. Strong for synthesizing large research sets. The audio overview feature is useful for pre-call briefing.</p></div>
+      <div class="platform-col"><p>Data handling on consumer accounts is unclear. Use only with non-confidential documents and confirm Google's current terms before uploading anything sensitive.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>Midjourney / Ideogram</strong><span class="badge badge-yellow" style="margin-top:4px">Experiment</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Image generation</span></div>
+      <div class="platform-col"><p>Rapid visual ideation and mood boarding. Midjourney excels at photographic and editorial aesthetics; Ideogram is stronger on type-in-image and graphic styles.</p></div>
+      <div class="platform-col"><p>Never present AI-generated images as final creative. Copyright ambiguity is real and unresolved. Midjourney prompts are public by default — use stealth mode (paid) if direction is sensitive.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>v0 (Vercel)</strong><span class="badge badge-yellow" style="margin-top:4px">Experiment</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">UI / component generation</span></div>
+      <div class="platform-col"><p>Generates working React/HTML components from text prompts. Useful for prototyping visual concepts and internal tools without needing a developer in the room.</p></div>
+      <div class="platform-col"><p>Output almost always needs refinement before production use. Don't share proprietary design direction or client brand assets as prompts on the free tier.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>ElevenLabs</strong><span class="badge badge-purple" style="margin-top:4px">Fringe · Explore</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">Voice / audio synthesis</span></div>
+      <div class="platform-col"><p>High-quality AI voice synthesis. Interesting for audio content prototyping, internal presentations, and exploring branded voice assets.</p></div>
+      <div class="platform-col"><p>Never clone a real person's voice without explicit written consent. Review terms carefully around commercial use before any client application.</p></div>
+    </div>
+  </div>
+  <div class="platform-row">
+    <div class="platform-body">
+      <div class="platform-name"><strong>Suno / Udio</strong><span class="badge badge-purple" style="margin-top:4px">Fringe · Explore</span><span style="font-size:11px;color:var(--muted);margin-top:5px;display:block;">AI music generation</span></div>
+      <div class="platform-col"><p>Generate full songs with lyrics and instrumentation from a text prompt. Useful for prototyping sonic branding concepts or pitch presentation background audio.</p></div>
+      <div class="platform-col"><p>Active litigation around training data and copyright. Do not use generated audio in client deliverables without legal sign-off.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA & PRIVACY -->
+<div id="tab-data" class="section">
+  <div class="section-intro"><p>Data hygiene with AI is a trust issue. What goes into these tools is what the team is responsible for. The rules below are non-negotiable and apply across every platform we use.</p></div>
+  <h2 class="h2">What can go in — and what can't</h2>
+  <div class="h3">Always safe</div>
+  <div class="rule-block rule-ok"><div class="rule-icon">✓</div><div class="rule-text"><strong>Internal, non-client content</strong>Operational templates, internal SOPs, team comms drafts, your own notes and frameworks.</div></div>
+  <div class="rule-block rule-ok"><div class="rule-icon">✓</div><div class="rule-text"><strong>Anonymized research or publicly available information</strong>Trend reports, academic papers, public data sets, news articles.</div></div>
+  <div class="rule-block rule-ok"><div class="rule-icon">✓</div><div class="rule-text"><strong>Your own thinking and strategy work</strong>Outlines, frameworks, hypotheses — content you've originated with no client-specific context embedded in it.</div></div>
+  <div class="h3">Proceed with care</div>
+  <div class="rule-block rule-warn"><div class="rule-icon">△</div><div class="rule-text"><strong>General industry or sector analysis (non-identifying)</strong>Approved platforms only (Claude Pro, Gemini Workspace). Keep it sector-level, not tied to a specific client.</div></div>
+  <div class="rule-block rule-warn"><div class="rule-icon">△</div><div class="rule-text"><strong>Lightly anonymized client content</strong>Approved platforms only. Be conservative. "A Detroit-based credit union" still narrows the field considerably.</div></div>
+  <div class="rule-block rule-warn"><div class="rule-icon">△</div><div class="rule-text"><strong>Research transcripts or interview notes</strong>Approved platforms only. Strip respondent names and employer details. Consider whether your research consent forms cover AI processing.</div></div>
+  <div class="h3">Never</div>
+  <div class="rule-block rule-no"><div class="rule-icon">✕</div><div class="rule-text"><strong>Client names, logos, or brand assets into free-tier tools</strong>No exceptions. Free tiers train on user inputs. This is an NDA issue.</div></div>
+  <div class="rule-block rule-no"><div class="rule-icon">✕</div><div class="rule-text"><strong>Strategy documents or deliverables with client context</strong>Use judgment even on paid tiers. If a document would be damaging in the wrong hands, it shouldn't be in a training corpus.</div></div>
+  <div class="rule-block rule-no"><div class="rule-icon">✕</div><div class="rule-text"><strong>Personal data about research participants or respondents</strong>Names, contact info, employment details. This likely violates your research consent agreements and potentially GDPR/CCPA.</div></div>
+  <div class="rule-block rule-no"><div class="rule-icon">✕</div><div class="rule-text"><strong>Passwords, API keys, or financial information</strong>Do not paste these into any AI interface. Ever.</div></div>
+  <div class="callout"><strong>The platform check</strong><p>Before pasting anything into an AI tool, confirm what tier you're on. Claude Pro and Team, Gemini Workspace: inputs are not used to train models. Claude.ai free, consumer Gemini, ChatGPT free: assume your inputs are fair game.</p></div>
+  <h2 class="h2">Claude Projects — safe use patterns</h2>
+  <div class="card-grid">
+    <div class="card card-top-red"><div class="card-label">What they are</div><h3>Persistent context windows</h3><p>Projects let Claude carry instructions, documents, and context across conversations. Useful for long engagements, repeated workflows, and consistent tone across a task type.</p></div>
+    <div class="card card-top-red"><div class="card-label">Safe use</div><h3>Keep projects topic-scoped</h3><p>One project per client or engagement. If a project contains sensitive context, know who has access to it and keep it current.</p></div>
+    <div class="card card-top-deep"><div class="card-label">Good candidates</div><h3>Internal tooling</h3><p>A V+H writing assistant project loaded with brand voice guidelines is low-risk and high-value. Client briefs require paid tier.</p></div>
+    <div class="card card-top-deep"><div class="card-label">Avoid</div><h3>Stale context</h3><p>Outdated project documents mean Claude works confidently from bad information. Review and update project files when the underlying situation changes.</p></div>
+  </div>
+</div>
+
+<!-- EXPERIMENTS -->
+<div id="tab-experiments" class="section">
+  <div class="section-intro"><p>Starting points for deliberate AI exploration. The goal is to find where AI improves the work, and where it creates more overhead than it saves.</p></div>
+  <h2 class="h2">Run these now</h2>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">The Brief Accelerator</div><div class="exp-tags"><span class="badge badge-green">Claude</span><span class="badge badge-gray">Low risk</span></div></div>
+    <div class="exp-body"><strong>The prompt:</strong> Load your internal project notes into a Claude Project (no client names needed for most briefs). Prompt: "You are a senior strategist. Using these notes, draft a 1-page brief covering the problem, audience, strategic opportunity, and a provocative question we should be answering. Be concise." Edit it. Track how long the first draft takes versus your baseline.</div>
+  </div>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">Transcript to Themes</div><div class="exp-tags"><span class="badge badge-green">Claude</span><span class="badge badge-yellow">Medium risk</span></div></div>
+    <div class="exp-body"><strong>The prompt:</strong> Anonymize a research transcript — remove names and employer details. Paste into Claude Pro. Prompt: "Identify the 5 most significant tensions or unresolved questions in this conversation. For each, write one sentence on why it matters strategically. Look for what's underneath the surface." Compare the output against your own read.</div>
+  </div>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">NotebookLM Synthesis Test</div><div class="exp-tags"><span class="badge badge-yellow">NotebookLM</span><span class="badge badge-yellow">Medium risk</span></div></div>
+    <div class="exp-body"><strong>The exercise:</strong> Upload 3–5 publicly available industry reports on a topic you're researching. Use the Q&amp;A to pressure-test your existing hypotheses. Generate the audio overview and listen on a walk. Note what it surfaces that you missed, and what it flattens.</div>
+  </div>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">Visual Concepting with Ideogram</div><div class="exp-tags"><span class="badge badge-yellow">Ideogram</span><span class="badge badge-gray">Low risk</span></div></div>
+    <div class="exp-body"><strong>The exercise:</strong> For your next internal project or pitch, generate 6–8 mood images before any design work begins. Write prompts that describe a feeling or cultural space, not a visual. Bring the best 3 into a team conversation as reference, not direction.</div>
+  </div>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">Cowork: The Inbox Triage</div><div class="exp-tags"><span class="badge badge-blue">Cowork</span><span class="badge badge-yellow">Medium risk</span></div></div>
+    <div class="exp-body"><strong>The exercise:</strong> Use Cowork to summarize and prioritize a folder of emails or documents at the start of the week. Give it a clear rule set — what counts as urgent, what can wait, what needs a response. Document how accurate it is and what kinds of errors it makes.</div>
+  </div>
+  <div class="experiment-card">
+    <div class="exp-header"><div class="exp-name">The Pushback Test</div><div class="exp-tags"><span class="badge badge-green">Claude</span><span class="badge badge-gray">Low risk</span></div></div>
+    <div class="exp-body"><strong>The exercise:</strong> Take a strategy recommendation you've already made on a project. Paste it into Claude and prompt: "Steelman the opposing view. What is the strongest case against this recommendation? What would a skeptical CMO say in the room?" Use this as a pre-mortem before presenting to clients.</div>
+  </div>
+  <h2 class="h2">On the horizon</h2>
+  <div class="card-grid three">
+    <div class="card card-top-muted"><div class="card-icon icon-muted">🤖</div><div class="card-label">Emerging</div><h3>AI research agents</h3><p>Claude with web search, Perplexity Deep Research, and OpenAI Deep Research can run multi-step research tasks autonomously. Promising — verify everything they return.</p></div>
+    <div class="card card-top-muted"><div class="card-icon icon-muted">🎬</div><div class="card-label">Emerging</div><h3>AI video (Sora, Runway)</h3><p>Text-to-video quality is improving fast. Not ready for client deliverables, but worth tracking for pitch concepting and storyboarding support.</p></div>
+    <div class="card card-top-muted"><div class="card-icon icon-muted">🧠</div><div class="card-label">Emerging</div><h3>Real-time voice AI</h3><p>Claude and GPT-4o offer voice modes that can hold nuanced conversations. Interesting for internal ideation and research simulation.</p></div>
+  </div>
+</div>
+
+<!-- AI WATCHOUTS -->
+<div id="tab-watchouts" class="section">
+  <div class="section-intro"><p>AI writing has tells. Learning to spot them protects the quality of everything that goes out under the V+H name — whether you generated it, edited it, or are reviewing someone else's work. These are the patterns to know and cut.</p></div>
+
+  <h2 class="h2">The patterns</h2>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 01</span>&nbsp;&nbsp;<strong>Contrast Scaffolding</strong></div>
+    <div class="watchout-body">
+      <p>Defines what something is not before saying what it is. Sounds like reasoning. It's padding. The model does this because it's easier to set up a contrast than to make a direct claim.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"This isn't a report, it's a roadmap. We don't just execute — we think. Rather than reacting to culture, we lead it."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">Cleaned up</div><p>"This is a roadmap. V+H leads culture — that's the work."</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 02</span>&nbsp;&nbsp;<strong>Em Dashes as Fake Drama</strong></div>
+    <div class="watchout-body">
+      <p>The em dash signals a pivot or punchline. AI uses it constantly as a substitute for a well-constructed sentence. Most of the time a period, comma, or full rewrite does the job better.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"V+H moves deliberately — it's a reflection of what we value. We work fast — but never at the expense of quality. The strategy is clear — and so is the path forward."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">Cleaned up</div><p>"V+H moves deliberately. Quality is not a variable. The strategy and the path forward are both clear."</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 03</span>&nbsp;&nbsp;<strong>Throat-Clearing Openers</strong></div>
+    <div class="watchout-body">
+      <p>Phrases that burn the first sentence without saying anything. The model needed a runway. You don't.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"In today's rapidly evolving landscape, brands must..." / "Now more than ever, consumers expect..." / "At its core, this campaign is about..." / "It goes without saying that..."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Delete the opener entirely. Start with the actual point. If it still reads fine, the opener was never needed.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 04</span>&nbsp;&nbsp;<strong>The False Binary</strong></div>
+    <div class="watchout-body">
+      <p>Presents two things as opposites to manufacture tension. Usually not a real tension. Usually not an insight either.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"AI is a tool, not a replacement." / "We move fast without sacrificing quality." / "Data-driven, but always human-centered." / "Bold creative. Rigorous strategy."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Ask whether the tension is real. If it is, say why. If it isn't, cut the construction and make the actual claim.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 05</span>&nbsp;&nbsp;<strong>Hedged Superlatives</strong></div>
+    <div class="watchout-body">
+      <p>Wants to sound authoritative without committing to a claim. The hedge is the tell.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"One of the most important considerations..." / "Among the key factors driving this shift..." / "This is arguably the defining challenge of..."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Either make the claim ("The most important factor is X, because...") or drop the superlative and say what you actually mean.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 06</span>&nbsp;&nbsp;<strong>Announcing the Insight</strong></div>
+    <div class="watchout-body">
+      <p>Signals that something important is coming instead of just saying it. Wastes words and undermines the point.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"It's worth noting that..." / "Importantly..." / "What's particularly interesting here is..." / "The key takeaway is..." / "Notably..."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Cut the announcement. Say the thing. If the insight needs a trumpet fanfare, it's probably not that insightful.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 07</span>&nbsp;&nbsp;<strong>Gratuitous Parallelism</strong></div>
+    <div class="watchout-body">
+      <p>Every sentence in a section has the same grammatical shape. The model found a template and filled it in. Real prose breathes unevenly.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"We listen deeply. We think boldly. We execute precisely. We deliver consistently. We grow together."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Break the pattern. Vary sentence length. Let some sentences run long and let others land short. That's voice.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 08</span>&nbsp;&nbsp;<strong>Faux-Humble Qualifiers</strong></div>
+    <div class="watchout-body">
+      <p>Sounds thoughtful. Means nothing. The model is hedging against being wrong.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"While there's no one-size-fits-all answer..." / "Every brand is different, but..." / "Of course, context matters here..." / "It depends on a number of factors..."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Make the call. If it actually depends on something, name what it depends on and say why. Vague hedges are a credibility tax.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 09</span>&nbsp;&nbsp;<strong>Markdown Bleed</strong></div>
+    <div class="watchout-body">
+      <p>AI models default to markdown formatting because it helps readability in plain-text outputs. In a designed doc, a pitch deck, or any client-facing copy, it reads like an unedited draft.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>## Strategic Opportunity --- **Key insight:** The brand is at an inflection point. Here are the three pillars: - Pillar 1: Awareness - Pillar 2: Conversion - Pillar 3: Retention</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>Write in prose. Use headers and bullets only when the structure genuinely serves the reader — not because the model defaulted to them.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 10</span>&nbsp;&nbsp;<strong>Mid-Sentence Bolding</strong></div>
+    <div class="watchout-body">
+      <p>AI bolds random phrases mid-sentence to simulate emphasis. In practice it fractures the reading experience and signals that the model, not a writer, made the formatting choices.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"The campaign needs to feel **authentic** to the audience while remaining **strategically aligned** with the brand's long-term **growth objectives**."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">The fix</div><p>If every third word is bold, nothing is emphasized. Reserve bold for labels, headers, and UI elements. Let the sentence do the work.</p></div>
+    </div>
+  </div>
+
+  <div class="watchout-card">
+    <div class="watchout-header"><span>Pattern 11</span>&nbsp;&nbsp;<strong>Ten Words for Five</strong></div>
+    <div class="watchout-body">
+      <p>AI writing is chronically over-worded. It reaches for elaboration when the point is already made. Read every sentence and ask if the second half is earning its place.</p>
+      <div class="example-block example-bad"><div class="example-label label-bad">AI tell</div><p>"This approach allows us to create work that is not only creatively compelling but also strategically grounded in a way that delivers measurable results for our clients over time."</p></div>
+      <div class="example-block example-good"><div class="example-label label-good">Cleaned up</div><p>"The work is creatively compelling and built to perform."</p></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>The fast audit</strong>
+    <p>Before anything goes out, scan for: em dashes, "not X but Y" constructions, sentences that open with "It's worth noting" or "Importantly," bullet points where a sentence would do, and any paragraph where every line has the same rhythm. One pass catches most of it.</p>
+  </div>
+</div>
+
+<!-- RESOURCES -->
+<div id="tab-resources" class="section">
+  <div class="section-intro"><p>Curated for signal over noise. These are the sources worth your attention and the ones most relevant to how agencies like ours actually work.</p></div>
+  <h2 class="h2">Read regularly</h2>
+  <a class="resource" href="https://www.oneusefulthing.org" target="_blank"><div class="resource-icon">📰</div><div class="resource-body"><strong>One Useful Thing — Ethan Mollick</strong><span>Wharton professor. The most grounded, practical AI writing for non-engineers. Covers what actually works in professional contexts.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://stratechery.com" target="_blank"><div class="resource-icon">📰</div><div class="resource-body"><strong>Stratechery — Ben Thompson</strong><span>Business strategy lens on AI and tech. Best for understanding how AI is reshaping the industry landscape, not just the tools themselves.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://www.anthropic.com/news" target="_blank"><div class="resource-icon">🔬</div><div class="resource-body"><strong>Anthropic News and Research</strong><span>Primary source for Claude updates, capability changes, and safety research. Worth a monthly check at minimum.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://simonwillison.net" target="_blank"><div class="resource-icon">🛠</div><div class="resource-body"><strong>Simon Willison's Blog</strong><span>Technically fluent, practical, honest about AI limitations. Good for understanding what these tools actually do without needing an engineering background.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://www.aisnakeoil.com" target="_blank"><div class="resource-icon">⚠️</div><div class="resource-body"><strong>AI Snake Oil — Narayanan and Kapoor</strong><span>Princeton researchers. Essential counterweight to the hype. Read this alongside the enthusiasm.</span></div><div class="resource-arrow">↗</div></a>
+  <h2 class="h2">Reference when you need it</h2>
+  <a class="resource" href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank"><div class="resource-icon">📖</div><div class="resource-body"><strong>Anthropic Prompt Engineering Guide</strong><span>The clearest guide to getting better output from Claude. The techniques are practical and immediately applicable.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://learnprompting.org" target="_blank"><div class="resource-icon">📖</div><div class="resource-body"><strong>Learn Prompting</strong><span>Open-source guide to prompt engineering techniques. Good for anyone who wants to go deeper on specific methods.</span></div><div class="resource-arrow">↗</div></a>
+  <a class="resource" href="https://www.youtube.com/@anthropic-ai" target="_blank"><div class="resource-icon">🎬</div><div class="resource-body"><strong>Anthropic on YouTube</strong><span>Model release walkthroughs, capability demos, and research explanations. Useful for understanding what the latest Claude versions can actually do.</span></div><div class="resource-arrow">↗</div></a>
+  <div class="callout"><strong>On the news cycle</strong><p>Most AI news is not worth your time. New model announcements happen constantly and most distinctions don't change how we work day-to-day. Focus on use cases. When something genuinely shifts what's possible for agencies like ours, it will be obvious.</p></div>
+  <h2 class="h2">Prompt patterns that actually work</h2>
+  <div class="card-grid">
+    <div class="card card-top-red"><div class="card-label">Pattern 01</div><h3>Role + task + constraint</h3><p>"You are a senior brand strategist. Write a positioning statement for [brief]. Keep it under 25 words and avoid category-generic language."</p></div>
+    <div class="card card-top-red"><div class="card-label">Pattern 02</div><h3>Steelman before critique</h3><p>"First, make the strongest possible case for [idea]. Then identify the 3 most significant weaknesses in that case." Forces balanced output.</p></div>
+    <div class="card card-top-deep"><div class="card-label">Pattern 03</div><h3>Output format instruction</h3><p>Specify exactly what you want: "Return this as 3 bullet points, each under 15 words." Claude follows precise format instructions well.</p></div>
+    <div class="card card-top-deep"><div class="card-label">Pattern 04</div><h3>The "not" instruction</h3><p>"Do not use jargon. Do not start with a rhetorical question. Do not use 'in today's landscape.'" Negative constraints are underused and highly effective.</p></div>
+  </div>
+  <div class="callout-red"><strong>Questions or additions?</strong><p>This is a living document. If you find a use case or a watchout that isn't here, bring it to the team. The goal is a shared standard we're all actually using.</p></div>
+</div>
+
+</div>
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
